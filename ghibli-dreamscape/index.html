@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1920, height=1080" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #081220;
+      font-family: "Playfair Display", serif;
+    }
+
+    /* ── Base scene ──────────────────────────────────── */
+    .scene {
+      position: absolute;
+      top: 0; left: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+    }
+
+    /* ════════════════════════════════════════════════
+       SCENE 1 · DAWN VALLEY
+    ════════════════════════════════════════════════ */
+    #s1 { z-index: 1; }
+    #s1-sky {
+      position: absolute; inset: 0;
+      background: linear-gradient(to bottom,
+        #081220 0%, #10213a 18%, #1a3868 36%,
+        #3468a8 56%, #7ab4d8 74%, #f0cca0 88%, #f8e4c0 100%
+      );
+    }
+    #s1-stars { position: absolute; inset: 0; }
+    .star { position: absolute; border-radius: 50%; background: #ffffff; }
+
+    /* Sun: wrapper for y-entrance, inner for scale-pulse */
+    #s1-sun-wrap {
+      position: absolute;
+      left: calc(50% - 90px);
+      top: 580px;
+    }
+    #s1-sun {
+      width: 180px; height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff5a0 0%, #f8d040 35%, #e89820 65%, transparent 100%);
+      box-shadow:
+        0 0 70px 35px rgba(248,200,60,0.45),
+        0 0 180px 90px rgba(248,200,60,0.15);
+    }
+    #s1-mist {
+      position: absolute;
+      bottom: 280px; left: -400px;
+      width: 2900px; height: 210px;
+      background: linear-gradient(to bottom,
+        transparent, rgba(190,220,242,0.55) 40%,
+        rgba(218,236,250,0.78) 70%, transparent
+      );
+      filter: blur(16px);
+    }
+    #s1-hill3 {
+      position: absolute;
+      width: 2700px; height: 800px;
+      border-radius: 50%;
+      background: #122416;
+      bottom: -280px; left: -390px;
+    }
+    #s1-hill2 {
+      position: absolute;
+      width: 2180px; height: 660px;
+      border-radius: 50%;
+      background: #1a3e22;
+      bottom: -200px; left: 40px;
+    }
+    #s1-hill1 {
+      position: absolute;
+      width: 1760px; height: 560px;
+      border-radius: 50%;
+      background: #266038;
+      bottom: -130px; left: 300px;
+    }
+    /* Spirit orbs: wrapper = entrance (y), inner = float (y) */
+    .spirit-wrap { position: absolute; }
+    .spirit {
+      border-radius: 50%;
+      background: radial-gradient(circle,
+        rgba(255,255,255,0.95) 0%,
+        rgba(176,216,250,0.80) 40%,
+        transparent 100%
+      );
+    }
+
+    /* ════════════════════════════════════════════════
+       SCENE 2 · SOARING ABOVE THE ECO-CITY
+    ════════════════════════════════════════════════ */
+    #s2 { z-index: 2; opacity: 0; }
+    #s2-sky {
+      position: absolute; inset: 0;
+      background: linear-gradient(to bottom,
+        #030a18 0%, #081830 20%, #122c5c 44%,
+        #1a4688 68%, #2c6aae 100%
+      );
+    }
+    .cloud {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(238,248,255,0.80);
+      filter: blur(11px);
+    }
+    .wind-streak {
+      position: absolute;
+      height: 2px;
+      background: linear-gradient(to right, transparent, rgba(255,255,255,0.28), transparent);
+      border-radius: 1px;
+    }
+    #s2-city { position: absolute; bottom: 0; width: 1920px; height: 360px; }
+    .tower {
+      position: absolute; bottom: 0;
+      background: #0c2018;
+      border-radius: 6px 6px 0 0;
+    }
+    .tower-glow {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle,
+        rgba(50,210,80,0.88), rgba(20,130,40,0.20) 60%, transparent 100%
+      );
+      filter: blur(4px);
+    }
+    /* ── Building detail elements ─────────────────── */
+    .win {
+      position: absolute;
+      width: 5px; height: 7px;
+      border-radius: 1px;
+      background: rgba(255, 214, 76, 0.75);
+      box-shadow: 0 0 5px rgba(255, 200, 55, 0.55);
+    }
+    .win.off { background: rgba(30, 50, 38, 0.55); box-shadow: none; }
+    .flr {
+      position: absolute;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.055);
+    }
+    .t-ledge {
+      position: absolute;
+      height: 10px;
+      background: linear-gradient(to bottom, #2e6838, #1c4020);
+      border-radius: 3px 3px 0 0;
+    }
+    .t-foliage {
+      position: absolute;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(50,178,72,0.62), rgba(20,90,32,0.20) 70%, transparent);
+      filter: blur(3px);
+    }
+    .sky-br {
+      position: absolute;
+      height: 8px;
+      background: #1e4828;
+      border-radius: 4px;
+      border-top: 2px solid rgba(60,180,70,0.38);
+      border-bottom: 2px solid rgba(20,80,30,0.5);
+    }
+    .turb-pole {
+      position: absolute;
+      width: 3px;
+      background: #5a8070;
+      border-radius: 1px 1px 0 0;
+    }
+    .turb-hub {
+      position: absolute;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #9abaa8, #5a8070);
+    }
+    .turb-blade {
+      position: absolute;
+      width: 22px; height: 3px;
+      background: rgba(140, 200, 160, 0.82);
+      border-radius: 0 2px 2px 0;
+      transform-origin: 0px 50%;
+    }
+    .ant-pole {
+      position: absolute;
+      width: 2px;
+      background: #4a7060;
+      border-radius: 1px;
+    }
+    .ant-dot {
+      position: absolute;
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,60,60,0.92), rgba(255,60,60,0) 100%);
+      box-shadow: 0 0 6px rgba(255,50,50,0.6);
+    }
+    #s2-label {
+      position: absolute;
+      width: 1920px; text-align: center;
+      top: 96px;
+      color: #a4caee;
+      font-size: 78px;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      text-shadow: 0 0 60px rgba(80,148,220,0.55);
+    }
+    #s2-sublabel {
+      position: absolute;
+      width: 1920px; text-align: center;
+      top: 212px;
+      color: rgba(164,202,238,0.52);
+      font-size: 28px;
+      font-weight: 300;
+      letter-spacing: 0.42em;
+      text-transform: uppercase;
+      font-family: "Inter", sans-serif;
+    }
+
+    /* ════════════════════════════════════════════════
+       SCENE 3 · GARDEN WINDOW MOMENT
+    ════════════════════════════════════════════════ */
+    #s3 { z-index: 3; opacity: 0; }
+    #s3-bg {
+      position: absolute; inset: 0;
+      background: linear-gradient(to bottom,
+        #183820 0%, #245030 30%, #306040 65%, #408858 100%
+      );
+    }
+    .bg-leaf {
+      position: absolute;
+      border-radius: 50% 0 50% 0;
+      opacity: 0.32;
+    }
+    /* Window wrapper: safe to scale (no centering transform on element) */
+    #s3-win-wrap {
+      position: absolute;
+      left: 510px; top: 190px;
+      width: 900px; height: 700px;
+    }
+    #s3-window {
+      position: relative;
+      width: 900px; height: 700px;
+      border: 14px solid #c4a060;
+      border-radius: 18px;
+      background: linear-gradient(160deg,
+        rgba(255,255,255,0.05), rgba(255,240,190,0.09)
+      );
+      box-shadow:
+        0 0 0 4px #8a5c28,
+        inset 0 0 110px rgba(255,200,80,0.10),
+        0 28px 110px rgba(0,0,0,0.60);
+      overflow: hidden;
+    }
+    #s3-bar-h {
+      position: absolute;
+      left: -14px; top: 50%; margin-top: -8px;
+      width: 928px; height: 16px;
+      background: #c4a060;
+      border-top: 3px solid #8a5c28;
+      border-bottom: 3px solid #8a5c28;
+    }
+    #s3-bar-v {
+      position: absolute;
+      left: 50%; margin-left: -8px; top: -14px;
+      width: 16px; height: 728px;
+      background: #c4a060;
+      border-left: 3px solid #8a5c28;
+      border-right: 3px solid #8a5c28;
+    }
+    /* Glow: separate from window wrapper to avoid transform conflict */
+    #s3-glow {
+      position: absolute;
+      left: 660px; top: 340px;
+      width: 600px; height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,196,72,0.24), transparent 70%);
+      pointer-events: none;
+    }
+    .steam {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.52);
+      filter: blur(5px);
+    }
+    .drift-leaf {
+      position: absolute;
+      border-radius: 60% 0 60% 0;
+    }
+    #s3-text {
+      position: absolute;
+      width: 1920px; text-align: center;
+      bottom: 96px;
+      color: #f0e6cc;
+      font-size: 60px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      text-shadow: 0 2px 28px rgba(0,0,0,0.68);
+    }
+
+    /* ════════════════════════════════════════════════
+       SCENE 4 · GOLDEN HOUR FINALE
+    ════════════════════════════════════════════════ */
+    #s4 { z-index: 4; opacity: 0; }
+    #s4-sky {
+      position: absolute; inset: 0;
+      background: linear-gradient(to bottom,
+        #180e2a 0%, #521e52 16%, #a83e26 40%,
+        #d87028 60%, #eeaa3a 78%, #f2e4b4 100%
+      );
+    }
+    #s4-horizon {
+      position: absolute;
+      bottom: 315px; left: 0;
+      width: 1920px; height: 2px;
+      background: linear-gradient(to right,
+        transparent 0%, rgba(252,208,96,0.72) 28%,
+        rgba(252,208,96,0.92) 50%,
+        rgba(252,208,96,0.72) 72%, transparent 100%
+      );
+    }
+    #s4-hill3 {
+      position: absolute;
+      width: 2900px; height: 560px;
+      border-radius: 50%;
+      background: #0c180c;
+      bottom: -150px; left: -480px;
+    }
+    #s4-hill2 {
+      position: absolute;
+      width: 2300px; height: 460px;
+      border-radius: 50%;
+      background: #142014;
+      bottom: -90px; left: -100px;
+    }
+    #s4-hill1 {
+      position: absolute;
+      width: 1700px; height: 370px;
+      border-radius: 50%;
+      background: #1c3018;
+      bottom: -40px; left: 180px;
+    }
+    .firefly {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle,
+        #ffe888 0%, rgba(255,232,136,0.18) 60%, transparent 100%
+      );
+    }
+    #s4-ornament {
+      position: absolute;
+      left: 760px; top: 356px;
+      width: 400px; height: 2px;
+      background: linear-gradient(to right,
+        transparent, rgba(242,228,180,0.52), transparent
+      );
+    }
+    #s4-title {
+      position: absolute;
+      width: 1920px; text-align: center;
+      top: 186px;
+      color: #f2e4b4;
+      font-size: 130px;
+      font-weight: 400;
+      letter-spacing: 0.16em;
+      text-shadow:
+        0 0 90px rgba(248,196,72,0.48),
+        0 4px 36px rgba(0,0,0,0.55);
+    }
+    #s4-subtitle {
+      position: absolute;
+      width: 1920px; text-align: center;
+      top: 374px;
+      color: rgba(242,228,180,0.72);
+      font-size: 36px;
+      font-weight: 400;
+      font-style: italic;
+      letter-spacing: 0.12em;
+    }
+
+    /* ════════════ PREMIUM UPGRADES ════════════ */
+    /* Global cinematic vignette */
+    #vignette {
+      position: absolute; inset: 0;
+      z-index: 100;
+      background: radial-gradient(ellipse 108% 90% at 50% 50%,
+        transparent 38%, rgba(0,0,0,0.58) 100%);
+      pointer-events: none;
+    }
+    /* S1 – wide sun corona */
+    #s1-corona {
+      position: absolute;
+      left: calc(50% - 340px); top: 390px;
+      width: 680px; height: 500px;
+      border-radius: 50%;
+      background: radial-gradient(circle,
+        rgba(255,224,96,0.24) 0%, rgba(255,180,40,0.10) 45%, transparent 72%);
+      filter: blur(34px);
+    }
+    /* S1 – second lower mist for depth */
+    #s1-mist2 {
+      position: absolute;
+      bottom: 155px; left: -700px;
+      width: 3500px; height: 130px;
+      background: linear-gradient(to bottom,
+        transparent, rgba(200,232,252,0.42) 55%, transparent);
+      filter: blur(24px);
+    }
+    /* S2 – atmospheric haze at city base */
+    #s2-city-haze {
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 1920px; height: 210px;
+      background: linear-gradient(to top,
+        rgba(6,18,44,0.80) 0%, rgba(14,38,80,0.38) 55%, transparent);
+    }
+    /* S2 – horizon glow above city line */
+    #s2-horizon-glow {
+      position: absolute;
+      bottom: 336px; left: 0;
+      width: 1920px; height: 110px;
+      background: radial-gradient(ellipse 55% 100% at 50% 100%,
+        rgba(80,164,244,0.20), transparent);
+      filter: blur(12px);
+    }
+    /* S3 – background bokeh orbs */
+    .bokeh {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(16px);
+    }
+    /* S4 – volumetric god rays */
+    #s4-rays {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 88px 640px at 52% 71%, rgba(255,220,80,0.10), transparent 82%),
+        radial-gradient(ellipse 58px 560px at 43% 74%, rgba(255,196,56,0.08), transparent 82%),
+        radial-gradient(ellipse 130px 720px at 60% 69%, rgba(255,244,140,0.06), transparent 82%),
+        radial-gradient(ellipse 76px 600px at 47% 73%, rgba(255,208,68,0.08), transparent 82%);
+      pointer-events: none;
+    }
+    /* S4 – second ornament line below credits */
+    #s4-ornament2 {
+      position: absolute;
+      left: 760px; top: 430px;
+      width: 400px; height: 2px;
+      background: linear-gradient(to right,
+        transparent, rgba(242,228,180,0.28), transparent);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="root"
+    data-composition-id="ghibli-dreamscape"
+    data-width="1920"
+    data-height="1080"
+    data-start="0"
+    data-duration="34">
+
+    <!-- ── SCENE 1 · DAWN VALLEY ─────────────────────── -->
+    <div id="s1" class="scene">
+      <div id="s1-sky"></div>
+      <div id="s1-stars"></div>
+      <div id="s1-corona"></div>
+      <div id="s1-sun-wrap">
+        <div id="s1-sun"></div>
+      </div>
+      <div id="s1-mist"></div>
+      <div id="s1-hill3"></div>
+      <div id="s1-hill2"></div>
+      <div id="s1-hill1"></div>
+      <div id="s1-mist2"></div>
+      <!-- Spirit orbs: wrapper drives entrance, inner drives float -->
+      <div class="spirit-wrap" id="sw1" style="left:268px;top:498px">
+        <div class="spirit" id="sp1" style="width:32px;height:32px"></div>
+      </div>
+      <div class="spirit-wrap" id="sw2" style="left:632px;top:436px">
+        <div class="spirit" id="sp2" style="width:20px;height:20px"></div>
+      </div>
+      <div class="spirit-wrap" id="sw3" style="left:958px;top:396px">
+        <div class="spirit" id="sp3" style="width:42px;height:42px"></div>
+      </div>
+      <div class="spirit-wrap" id="sw4" style="left:1254px;top:456px">
+        <div class="spirit" id="sp4" style="width:26px;height:26px"></div>
+      </div>
+      <div class="spirit-wrap" id="sw5" style="left:1554px;top:416px">
+        <div class="spirit" id="sp5" style="width:16px;height:16px"></div>
+      </div>
+      <div class="spirit-wrap" id="sw6" style="left:1418px;top:558px">
+        <div class="spirit" id="sp6" style="width:30px;height:30px"></div>
+      </div>
+    </div>
+
+    <!-- ── SCENE 2 · SOARING ──────────────────────────── -->
+    <div id="s2" class="scene">
+      <div id="s2-sky"></div>
+      <div class="wind-streak" id="ws1" style="top:188px;left:0;width:560px"></div>
+      <div class="wind-streak" id="ws2" style="top:316px;left:160px;width:840px"></div>
+      <div class="wind-streak" id="ws3" style="top:452px;left:60px;width:480px"></div>
+      <div class="wind-streak" id="ws4" style="top:572px;left:540px;width:660px"></div>
+      <div class="cloud" id="cl1" style="width:530px;height:196px;top:562px;left:-56px"></div>
+      <div class="cloud" id="cl2" style="width:730px;height:246px;top:638px;left:876px"></div>
+      <div class="cloud" id="cl3" style="width:406px;height:156px;top:516px;left:1476px"></div>
+      <div class="cloud" id="cl4" style="width:326px;height:132px;top:724px;left:356px"></div>
+      <div class="cloud" id="cl5" style="width:290px;height:108px;top:488px;left:676px"></div>
+      <div class="cloud" id="cl6" style="width:490px;height:174px;top:598px;left:1238px"></div>
+      <div id="s2-city">
+        <div class="tower" style="width:56px;height:192px;left:176px"></div>
+        <div class="tower-glow" style="width:56px;height:56px;bottom:188px;left:176px"></div>
+        <div class="tower" style="width:78px;height:258px;left:296px"></div>
+        <div class="tower" style="width:50px;height:152px;left:428px"></div>
+        <div class="tower" style="width:100px;height:332px;left:576px"></div>
+        <div class="tower-glow" style="width:80px;height:80px;bottom:328px;left:586px"></div>
+        <div class="tower" style="width:68px;height:214px;left:756px"></div>
+        <div class="tower" style="width:122px;height:384px;left:936px"></div>
+        <div class="tower-glow" style="width:102px;height:102px;bottom:380px;left:946px"></div>
+        <div class="tower" style="width:64px;height:228px;left:1128px"></div>
+        <div class="tower" style="width:88px;height:292px;left:1276px"></div>
+        <div class="tower" style="width:54px;height:172px;left:1436px"></div>
+        <div class="tower" style="width:108px;height:312px;left:1574px"></div>
+        <div class="tower-glow" style="width:88px;height:88px;bottom:308px;left:1584px"></div>
+        <div class="tower" style="width:72px;height:198px;left:1754px"></div>
+      </div>
+      <div id="s2-city-haze"></div>
+      <div id="s2-horizon-glow"></div>
+      <div id="s2-label">A World in Harmony</div>
+      <div id="s2-sublabel">Eco · Utopia · 2147</div>
+    </div>
+
+    <!-- ── SCENE 3 · GARDEN MOMENT ────────────────────── -->
+    <div id="s3" class="scene">
+      <div id="s3-bg"></div>
+      <div class="bokeh" id="bk1" style="width:130px;height:130px;left:72px;top:196px;background:radial-gradient(circle,rgba(80,200,90,0.15),transparent 70%)"></div>
+      <div class="bokeh" id="bk2" style="width:190px;height:190px;left:1680px;top:144px;background:radial-gradient(circle,rgba(70,190,80,0.12),transparent 70%)"></div>
+      <div class="bokeh" id="bk3" style="width:90px;height:90px;left:288px;top:594px;background:radial-gradient(circle,rgba(255,210,80,0.11),transparent 70%)"></div>
+      <div class="bokeh" id="bk4" style="width:150px;height:150px;left:1490px;top:480px;background:radial-gradient(circle,rgba(60,170,65,0.13),transparent 70%)"></div>
+      <div class="bg-leaf" style="width:280px;height:388px;left:30px;top:96px;background:#183c22;transform:rotate(22deg)"></div>
+      <div class="bg-leaf" style="width:204px;height:284px;left:176px;top:354px;background:#1e4828;transform:rotate(-14deg)"></div>
+      <div class="bg-leaf" style="width:324px;height:428px;left:1574px;top:72px;background:#142e1a;transform:rotate(-26deg)"></div>
+      <div class="bg-leaf" style="width:244px;height:306px;left:1716px;top:374px;background:#1c3e22;transform:rotate(20deg)"></div>
+      <div id="s3-win-wrap">
+        <div id="s3-window">
+          <div id="s3-bar-h"></div>
+          <div id="s3-bar-v"></div>
+        </div>
+      </div>
+      <div id="s3-glow"></div>
+      <!-- Steam: positioned near window centre-bottom (cup implied at ~930px, 650px) -->
+      <div class="steam" id="st1" style="left:920px;top:636px;width:10px;height:68px"></div>
+      <div class="steam" id="st2" style="left:946px;top:646px;width:7px;height:50px"></div>
+      <div class="steam" id="st3" style="left:968px;top:642px;width:6px;height:58px"></div>
+      <!-- Drifting leaves -->
+      <div class="drift-leaf" id="dl1" style="left:596px;top:298px;width:18px;height:28px;background:#3e8a52"></div>
+      <div class="drift-leaf" id="dl2" style="left:1198px;top:258px;width:14px;height:22px;background:#30784a"></div>
+      <div class="drift-leaf" id="dl3" style="left:818px;top:348px;width:16px;height:24px;background:#4a9a5e"></div>
+      <div id="s3-text">Still. Warm. Alive.</div>
+    </div>
+
+    <!-- ── SCENE 4 · GOLDEN HOUR ──────────────────────── -->
+    <div id="s4" class="scene">
+      <div id="s4-sky"></div>
+      <div id="s4-rays"></div>
+      <div id="s4-horizon"></div>
+      <div id="s4-hill3"></div>
+      <div id="s4-hill2"></div>
+      <div id="s4-hill1"></div>
+      <div class="firefly" id="ff1" style="width:14px;height:14px;left:376px;top:418px"></div>
+      <div class="firefly" id="ff2" style="width:9px;height:9px;left:776px;top:518px"></div>
+      <div class="firefly" id="ff3" style="width:18px;height:18px;left:1176px;top:458px"></div>
+      <div class="firefly" id="ff4" style="width:11px;height:11px;left:1556px;top:388px"></div>
+      <div class="firefly" id="ff5" style="width:15px;height:15px;left:576px;top:596px"></div>
+      <div class="firefly" id="ff6" style="width:8px;height:8px;left:1336px;top:548px"></div>
+      <div class="firefly" id="ff7" style="width:12px;height:12px;left:220px;top:480px"></div>
+      <div class="firefly" id="ff8" style="width:7px;height:7px;left:960px;top:560px"></div>
+      <div class="firefly" id="ff9" style="width:10px;height:10px;left:1720px;top:430px"></div>
+      <div class="firefly" id="ff10" style="width:6px;height:6px;left:700px;top:640px"></div>
+      <div id="s4-ornament"></div>
+      <div id="s4-title">A Peaceful World</div>
+      <div id="s4-ornament2"></div>
+      <div id="s4-subtitle">Made by Gabi, Jose, Lucía and Paula</div>
+    </div>
+
+    <!-- Global cinematic vignette -->
+    <div id="vignette"></div>
+  </div>
+
+  <script>
+    // ── Seeded PRNG (mulberry32) — no Math.random() ──────
+    function mulberry32(a) {
+      return function() {
+        a |= 0; a = a + 0x6D2B79F5 | 0;
+        var t = Math.imul(a ^ a >>> 15, 1 | a);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+    var rng = mulberry32(7331);
+
+    // ── Generate stars ────────────────────────────────────
+    var starsEl = document.getElementById('s1-stars');
+    for (var i = 0; i < 88; i++) {
+      var s = document.createElement('div');
+      s.className = 'star';
+      var sz = rng() * 2.6 + 0.7;
+      s.style.cssText =
+        'width:' + sz.toFixed(1) + 'px;' +
+        'height:' + sz.toFixed(1) + 'px;' +
+        'left:' + (rng() * 1920).toFixed(0) + 'px;' +
+        'top:' + (rng() * 540).toFixed(0) + 'px;' +
+        'opacity:' + (rng() * 0.68 + 0.18).toFixed(2);
+      starsEl.appendChild(s);
+    }
+
+    // ── Generate building details ─────────────────────────
+    var cityEl = document.getElementById('s2-city');
+    var bldgDefs = [
+      {l:176,  w:56,  h:192, cols:2, turb:false, ant:true,  trs:[]},
+      {l:296,  w:78,  h:258, cols:3, turb:false, ant:false, trs:[129]},
+      {l:428,  w:50,  h:152, cols:2, turb:true,  ant:false, trs:[]},
+      {l:576,  w:100, h:332, cols:4, turb:false, ant:false, trs:[110,220]},
+      {l:756,  w:68,  h:214, cols:3, turb:false, ant:false, trs:[100]},
+      {l:936,  w:122, h:384, cols:5, turb:true,  ant:false, trs:[90,190,280]},
+      {l:1128, w:64,  h:228, cols:3, turb:false, ant:false, trs:[110]},
+      {l:1276, w:88,  h:292, cols:4, turb:true,  ant:false, trs:[120,210]},
+      {l:1436, w:54,  h:172, cols:2, turb:false, ant:true,  trs:[]},
+      {l:1574, w:108, h:312, cols:4, turb:false, ant:false, trs:[110,210]},
+      {l:1754, w:72,  h:198, cols:3, turb:false, ant:false, trs:[90]},
+    ];
+    var brDefs = [
+      {l:676,  bw:80,  bot:170},
+      {l:824,  bw:112, bot:158},
+      {l:1058, bw:70,  bot:224},
+      {l:1364, bw:72,  bot:118},
+    ];
+    var WW = 5, WH = 7;
+
+    bldgDefs.forEach(function(b) {
+      var colGap = (b.w - b.cols * WW) / (b.cols + 1);
+      var rowStep = 20;
+      var topM = 14;
+      var numRows = Math.floor((b.h - topM - 12) / rowStep);
+
+      // Windows
+      for (var r = 0; r < numRows; r++) {
+        for (var c = 0; c < b.cols; c++) {
+          var el = document.createElement('div');
+          el.className = 'win' + (rng() > 0.32 ? '' : ' off');
+          var wx = (b.l + colGap * (c + 1) + c * WW).toFixed(1);
+          var wy = (b.h - topM - r * rowStep - WH).toFixed(1);
+          el.style.cssText = 'left:' + wx + 'px;bottom:' + wy + 'px;';
+          cityEl.appendChild(el);
+        }
+      }
+
+      // Floor lines
+      for (var f = rowStep; f < b.h - 10; f += rowStep) {
+        var fl = document.createElement('div');
+        fl.className = 'flr';
+        fl.style.cssText = 'left:' + b.l + 'px;bottom:' + f + 'px;width:' + b.w + 'px;';
+        cityEl.appendChild(fl);
+      }
+
+      // Terraces
+      b.trs.forEach(function(th) {
+        var lw = b.w + 18;
+        var lx = b.l - 9;
+        var ledge = document.createElement('div');
+        ledge.className = 't-ledge';
+        ledge.style.cssText = 'left:' + lx + 'px;bottom:' + th + 'px;width:' + lw + 'px;';
+        cityEl.appendChild(ledge);
+        var foil = document.createElement('div');
+        foil.className = 't-foliage';
+        foil.style.cssText = 'left:' + (b.l - 6) + 'px;bottom:' + (th + 8) + 'px;width:' + (b.w + 12) + 'px;';
+        cityEl.appendChild(foil);
+      });
+
+      // Antenna
+      if (b.ant) {
+        var cx = b.l + b.w / 2;
+        var ap = document.createElement('div');
+        ap.className = 'ant-pole';
+        ap.style.cssText = 'left:' + (cx - 1) + 'px;bottom:' + b.h + 'px;height:28px;';
+        cityEl.appendChild(ap);
+        var ad = document.createElement('div');
+        ad.className = 'ant-dot';
+        ad.style.cssText = 'left:' + (cx - 2.5) + 'px;bottom:' + (b.h + 25) + 'px;';
+        cityEl.appendChild(ad);
+      }
+
+      // Wind turbine
+      if (b.turb) {
+        var pH = 36;
+        var cx2 = b.l + b.w / 2;
+        var poleEl2 = document.createElement('div');
+        poleEl2.className = 'turb-pole';
+        poleEl2.style.cssText = 'left:' + (cx2 - 1.5) + 'px;bottom:' + b.h + 'px;height:' + pH + 'px;';
+        cityEl.appendChild(poleEl2);
+        var hubBot = b.h + pH - 4;
+        var hubEl = document.createElement('div');
+        hubEl.className = 'turb-hub';
+        hubEl.style.cssText = 'left:' + (cx2 - 4) + 'px;bottom:' + hubBot + 'px;';
+        cityEl.appendChild(hubEl);
+        var bladeBot = (hubBot + 1.5).toFixed(1);
+        [0, 120, 240].forEach(function(ang) {
+          var blade = document.createElement('div');
+          blade.className = 'turb-blade';
+          blade.style.cssText = 'left:' + cx2 + 'px;bottom:' + bladeBot + 'px;transform:rotate(' + ang + 'deg);';
+          cityEl.appendChild(blade);
+        });
+      }
+    });
+
+    // Sky bridges between towers
+    brDefs.forEach(function(b) {
+      var br = document.createElement('div');
+      br.className = 'sky-br';
+      br.style.cssText = 'left:' + b.l + 'px;width:' + b.bw + 'px;bottom:' + b.bot + 'px;';
+      cityEl.appendChild(br);
+    });
+
+    // ── Main timeline ─────────────────────────────────────
+    window.__timelines = window.__timelines || {};
+    var tl = gsap.timeline({ paused: true });
+
+    // ════════════════════════════════════════════════════
+    //  SCENE 1 · DAWN VALLEY   0s → 8.8s
+    // ════════════════════════════════════════════════════
+
+    // Sky brightens during dawn
+    tl.fromTo('#s1-sky',
+      { filter: 'brightness(0.65)' },
+      { filter: 'brightness(1.12)', duration: 7.5, ease: 'sine.inOut' },
+      0.2
+    );
+
+    // Stars dim as sun rises
+    tl.fromTo('#s1-stars',
+      { opacity: 1 },
+      { opacity: 0, duration: 3.2, ease: 'power1.in' },
+      1.0
+    );
+
+    // Sun: wrapper entrance (y), inner ambient glow pulse
+    // wrapper handles the y-translate; inner handles scale — no conflict
+    tl.fromTo('#s1-sun-wrap',
+      { y: 150, opacity: 0 },
+      { y: 0, opacity: 1, duration: 4.2, ease: 'sine.out' },
+      0.2
+    );
+    // Sun glow breathe: 1.6s × yoyo × repeat 3 in ~6s window
+    tl.to('#s1-sun', { scale: 1.07, yoyo: true, repeat: 3, duration: 1.4, ease: 'sine.inOut' }, 2.2);
+
+    // Mist drifts in from left, then continues across
+    tl.fromTo('#s1-mist',
+      { x: -500, opacity: 0 },
+      { x: 0, opacity: 1, duration: 2.2, ease: 'sine.out' },
+      0.5
+    );
+    tl.to('#s1-mist', { x: 550, duration: 7.5, ease: 'none' }, 2.2);
+
+    // Hills stagger up (3 eases vary)
+    tl.fromTo('#s1-hill3',
+      { y: 90, opacity: 0 },
+      { y: 0, opacity: 1, duration: 2.2, ease: 'power2.out' },
+      0.3
+    );
+    tl.fromTo('#s1-hill2',
+      { y: 68, opacity: 0 },
+      { y: 0, opacity: 1, duration: 1.9, ease: 'power3.out' },
+      0.5
+    );
+    tl.fromTo('#s1-hill1',
+      { y: 48, opacity: 0 },
+      { y: 0, opacity: 1, duration: 1.6, ease: 'expo.out' },
+      0.7
+    );
+
+    // Spirit orbs: entrance on wrapper, float on inner — zero transform conflict
+    var spiritCfg = [
+      { w: '#sw1', sp: '#sp1', d: 1.4, dy: -22 },
+      { w: '#sw2', sp: '#sp2', d: 1.8, dy: -15 },
+      { w: '#sw3', sp: '#sp3', d: 1.2, dy: -28 },
+      { w: '#sw4', sp: '#sp4', d: 2.0, dy: -18 },
+      { w: '#sw5', sp: '#sp5', d: 2.3, dy: -13 },
+      { w: '#sw6', sp: '#sp6', d: 1.6, dy: -24 },
+    ];
+    spiritCfg.forEach(function(c) {
+      tl.fromTo(c.w,
+        { y: 38, opacity: 0 },
+        { y: 0, opacity: 1, duration: 1.5, ease: 'sine.out' },
+        c.d
+      );
+      // float: 1s × yoyo × repeat 4 in ~5s window
+      tl.to(c.sp, { y: c.dy, yoyo: true, repeat: 4, duration: 0.95, ease: 'sine.inOut' }, c.d + 1.0);
+    });
+
+    // ════════════════════════════════════════════════════
+    //  TRANSITION 1 → 2  ·  Calm blur crossfade  @  8.2s
+    // ════════════════════════════════════════════════════
+    var T1 = 8.2;
+    tl.to('#s1', { filter: 'blur(28px)', scale: 1.05, duration: 0.68, ease: 'power1.in' }, T1);
+    tl.to('#s1', { opacity: 0, duration: 0.42, ease: 'power1.in' }, T1 + 0.46);
+    tl.fromTo('#s2',
+      { filter: 'blur(28px)', scale: 0.95, opacity: 0, immediateRender: false },
+      { filter: 'blur(28px)', scale: 0.95, opacity: 1, duration: 0.36, ease: 'power1.inOut' },
+      T1 + 0.58
+    );
+    tl.to('#s2', { filter: 'blur(0px)', scale: 1, duration: 0.72, ease: 'power1.out' }, T1 + 0.94);
+
+    // ════════════════════════════════════════════════════
+    //  SCENE 2 · SOARING   9.2s → 17.4s
+    // ════════════════════════════════════════════════════
+    var S2 = 9.2;
+
+    // Sky parallax push (Ken Burns on own element — no other tween on s2-sky)
+    tl.fromTo('#s2-sky',
+      { scale: 1.0, y: 0 },
+      { scale: 1.035, y: -14, duration: 8.5, ease: 'none' },
+      S2
+    );
+
+    // Eco-city rises from below
+    tl.fromTo('#s2-city',
+      { y: 88, opacity: 0 },
+      { y: 0, opacity: 1, duration: 2.0, ease: 'power2.out' },
+      S2 + 0.3
+    );
+
+    // Clouds drift in, then slide across
+    var clCfg = [
+      { id: '#cl1', t: S2 + 0.2, shift: 190 },
+      { id: '#cl2', t: S2 + 0.5, shift: 150 },
+      { id: '#cl3', t: S2 + 0.8, shift: 110 },
+      { id: '#cl4', t: S2 + 1.0, shift: 175 },
+    ];
+    clCfg.forEach(function(c) {
+      tl.fromTo(c.id,
+        { x: -120, opacity: 0 },
+        { x: 0, opacity: 1, duration: 1.4, ease: 'sine.out' },
+        c.t
+      );
+      tl.to(c.id, { x: c.shift, duration: 7.8, ease: 'none' }, c.t + 1.2);
+    });
+
+    // Wind streaks pulse (1.5s sweep × repeat 2)
+    var wsCfg = [
+      { id: '#ws1', t: S2 + 0.4 },
+      { id: '#ws2', t: S2 + 0.7 },
+      { id: '#ws3', t: S2 + 1.0 },
+      { id: '#ws4', t: S2 + 1.3 },
+    ];
+    wsCfg.forEach(function(w) {
+      tl.fromTo(w.id,
+        { x: -280, opacity: 0 },
+        { x: 260, opacity: 0.9, duration: 0.45, ease: 'power2.out' },
+        w.t
+      );
+      tl.to(w.id, { x: 920, opacity: 0, duration: 1.3, ease: 'power1.in', repeat: 2 }, w.t + 0.45);
+    });
+
+    // Text entrances
+    tl.fromTo('#s2-label',
+      { y: -30, opacity: 0 },
+      { y: 0, opacity: 1, duration: 1.6, ease: 'expo.out' },
+      S2 + 1.0
+    );
+    tl.fromTo('#s2-sublabel',
+      { y: -18, opacity: 0 },
+      { y: 0, opacity: 1, duration: 1.2, ease: 'sine.out' },
+      S2 + 1.9
+    );
+
+    // ════════════════════════════════════════════════════
+    //  TRANSITION 2 → 3  ·  Calm blur crossfade  @  16.8s
+    // ════════════════════════════════════════════════════
+    var T2 = 16.8;
+    tl.to('#s2', { filter: 'blur(28px)', scale: 1.05, duration: 0.68, ease: 'power1.in' }, T2);
+    tl.to('#s2', { opacity: 0, duration: 0.42, ease: 'power1.in' }, T2 + 0.46);
+    tl.fromTo('#s3',
+      { filter: 'blur(28px)', scale: 0.95, opacity: 0, immediateRender: false },
+      { filter: 'blur(28px)', scale: 0.95, opacity: 1, duration: 0.36, ease: 'power1.inOut' },
+      T2 + 0.58
+    );
+    tl.to('#s3', { filter: 'blur(0px)', scale: 1, duration: 0.72, ease: 'power1.out' }, T2 + 0.94);
+
+    // ════════════════════════════════════════════════════
+    //  SCENE 3 · GARDEN MOMENT   17.8s → 24.0s
+    // ════════════════════════════════════════════════════
+    var S3 = 17.8;
+
+    // Window wrapper scales in (no centering transform on it — safe)
+    tl.fromTo('#s3-win-wrap',
+      { scale: 0.86, opacity: 0 },
+      { scale: 1.0, opacity: 1, duration: 1.5, ease: 'power3.out' },
+      S3 + 0.2
+    );
+
+    // Background leaves drift in
+    tl.fromTo('.bg-leaf',
+      { x: -22, opacity: 0 },
+      { x: 0, opacity: 0.32, duration: 1.6, ease: 'sine.out', stagger: 0.14 },
+      S3 + 0.3
+    );
+
+    // Warm glow breathes (pure scale on its own element)
+    tl.fromTo('#s3-glow',
+      { scale: 0.68, opacity: 0 },
+      { scale: 1.0, opacity: 1, duration: 1.3, ease: 'sine.out' },
+      S3 + 0.6
+    );
+    // breathe: 2s × yoyo × repeat 1 in ~3.5s window
+    tl.to('#s3-glow', { scale: 1.22, opacity: 0.55, yoyo: true, repeat: 1, duration: 1.8, ease: 'sine.inOut', overwrite: 'auto' }, S3 + 1.9);
+
+    // Steam rises and fades (enter then loop-ascend)
+    var stCfg = [
+      { id: '#st1', dx: -9, t: S3 + 0.5 },
+      { id: '#st2', dx:  6, t: S3 + 0.8 },
+      { id: '#st3', dx: -4, t: S3 + 1.1 },
+    ];
+    stCfg.forEach(function(s) {
+      tl.fromTo(s.id,
+        { y: 0, x: 0, opacity: 0, scaleX: 1 },
+        { y: -28, x: 0, opacity: 0.54, scaleX: 1.4, duration: 0.75, ease: 'power1.out' },
+        s.t
+      );
+      // rise + fade: 1.5s × repeat 2
+      tl.to(s.id, {
+        y: -120, x: s.dx, opacity: 0, scaleX: 2.2,
+        duration: 1.4, ease: 'power1.in', repeat: 2, repeatDelay: 0.25
+      }, s.t + 0.75);
+    });
+
+    // Drifting leaves fall diagonally
+    var dlCfg = [
+      { id: '#dl1', dx: 58, dy: 78, t: S3 + 0.4 },
+      { id: '#dl2', dx: -48, dy: 68, t: S3 + 0.7 },
+      { id: '#dl3', dx: 38, dy: 86, t: S3 + 1.0 },
+    ];
+    dlCfg.forEach(function(l) {
+      tl.fromTo(l.id,
+        { x: 0, y: -32, opacity: 0, rotation: 0 },
+        { x: l.dx, y: l.dy, opacity: 0.88, rotation: 22, duration: 1.3, ease: 'power2.out' },
+        l.t
+      );
+      // gentle sway: 1.8s × yoyo × repeat 1
+      tl.to(l.id, { x: l.dx + 24, rotation: -10, yoyo: true, repeat: 1, duration: 1.6, ease: 'sine.inOut' }, l.t + 1.3);
+    });
+
+    // Text appears
+    tl.fromTo('#s3-text',
+      { y: 24, opacity: 0 },
+      { y: 0, opacity: 1, duration: 1.2, ease: 'power2.out' },
+      S3 + 1.5
+    );
+
+    // ════════════════════════════════════════════════════
+    //  TRANSITION 3 → 4  ·  Calm blur crossfade  @  23.8s
+    // ════════════════════════════════════════════════════
+    var T3 = 23.8;
+    tl.to('#s3', { filter: 'blur(28px)', scale: 1.05, duration: 0.68, ease: 'power1.in' }, T3);
+    tl.to('#s3', { opacity: 0, duration: 0.42, ease: 'power1.in' }, T3 + 0.46);
+    tl.fromTo('#s4',
+      { filter: 'blur(28px)', scale: 0.95, opacity: 0, immediateRender: false },
+      { filter: 'blur(28px)', scale: 0.95, opacity: 1, duration: 0.36, ease: 'power1.inOut' },
+      T3 + 0.58
+    );
+    tl.to('#s4', { filter: 'blur(0px)', scale: 1, duration: 0.72, ease: 'power1.out' }, T3 + 0.94);
+
+    // ════════════════════════════════════════════════════
+    //  SCENE 4 · GOLDEN HOUR FINALE   24.8s → 32.2s
+    // ════════════════════════════════════════════════════
+    var S4 = 24.8;
+
+    // Sky slow push (only tween on s4-sky — safe)
+    tl.fromTo('#s4-sky',
+      { scale: 1.0 },
+      { scale: 1.05, duration: 9.0, ease: 'none' },
+      S4
+    );
+
+    // Hills stagger in (3 different eases)
+    tl.fromTo('#s4-hill3',
+      { y: 68, opacity: 0 },
+      { y: 0, opacity: 1, duration: 2.2, ease: 'power2.out' },
+      S4 + 0.2
+    );
+    tl.fromTo('#s4-hill2',
+      { y: 48, opacity: 0 },
+      { y: 0, opacity: 1, duration: 1.8, ease: 'sine.out' },
+      S4 + 0.46
+    );
+    tl.fromTo('#s4-hill1',
+      { y: 34, opacity: 0 },
+      { y: 0, opacity: 1, duration: 1.5, ease: 'expo.out' },
+      S4 + 0.68
+    );
+
+    // Horizon line draws across
+    tl.fromTo('#s4-horizon',
+      { scaleX: 0, opacity: 0, transformOrigin: 'center center' },
+      { scaleX: 1, opacity: 1, duration: 2.0, ease: 'expo.out' },
+      S4 + 0.96
+    );
+
+    // Title fades and lifts in
+    tl.fromTo('#s4-title',
+      { y: 36, opacity: 0 },
+      { y: 0, opacity: 1, duration: 2.0, ease: 'power2.out' },
+      S4 + 1.3
+    );
+
+    // Ornament line
+    tl.fromTo('#s4-ornament',
+      { scaleX: 0, opacity: 0, transformOrigin: 'center center' },
+      { scaleX: 1, opacity: 1, duration: 1.6, ease: 'expo.out' },
+      S4 + 2.4
+    );
+
+    // Subtitle
+    tl.fromTo('#s4-subtitle',
+      { y: 20, opacity: 0 },
+      { y: 0, opacity: 1, duration: 1.5, ease: 'sine.out' },
+      S4 + 2.1
+    );
+
+    // Fireflies pulse in staggered, then breathe
+    var ffCfg = [
+      { id: '#ff1', t: S4 + 0.6 },
+      { id: '#ff2', t: S4 + 1.0 },
+      { id: '#ff3', t: S4 + 0.8 },
+      { id: '#ff4', t: S4 + 1.3 },
+      { id: '#ff5', t: S4 + 1.1 },
+      { id: '#ff6', t: S4 + 1.6 },
+    ];
+    ffCfg.forEach(function(f) {
+      tl.fromTo(f.id,
+        { scale: 0, opacity: 0 },
+        { scale: 1, opacity: 0.88, duration: 1.0, ease: 'back.out(2)' },
+        f.t
+      );
+      // breathe: 1.3s × yoyo × repeat 3 in ~6s window
+      tl.to(f.id, { scale: 1.72, opacity: 0.22, yoyo: true, repeat: 3, duration: 1.2, ease: 'sine.inOut' }, f.t + 1.0);
+    });
+
+    // ── PREMIUM UPGRADES · Scene 1 ───────────────────────
+
+    // Sun corona – wide glow that breathes with the sun
+    tl.fromTo('#s1-corona',
+      { opacity: 0, scale: 0.8 },
+      { opacity: 1, scale: 1, duration: 2.8, ease: 'sine.out' },
+      0.4
+    );
+    tl.to('#s1-corona', { scale: 1.12, opacity: 0.72, yoyo: true, repeat: 2, duration: 2.0, ease: 'sine.inOut' }, 3.0);
+
+    // Second lower mist layer for depth
+    tl.fromTo('#s1-mist2',
+      { x: -600, opacity: 0 },
+      { x: 0, opacity: 1, duration: 2.0, ease: 'sine.out' },
+      1.0
+    );
+    tl.to('#s1-mist2', { x: 480, duration: 7.2, ease: 'none' }, 2.6);
+
+    // ── PREMIUM UPGRADES · Scene 2 ───────────────────────
+
+    // Extra clouds
+    var clCfgExtra = [
+      { id: '#cl5', t: S2 + 0.4, shift: 130 },
+      { id: '#cl6', t: S2 + 0.6, shift: 160 },
+    ];
+    clCfgExtra.forEach(function(c) {
+      tl.fromTo(c.id,
+        { x: -120, opacity: 0 },
+        { x: 0, opacity: 1, duration: 1.4, ease: 'sine.out' },
+        c.t
+      );
+      tl.to(c.id, { x: c.shift, duration: 7.8, ease: 'none' }, c.t + 1.2);
+    });
+
+    // Atmospheric haze rises with city
+    tl.fromTo('#s2-city-haze',
+      { opacity: 0 },
+      { opacity: 1, duration: 1.5, ease: 'sine.out' },
+      S2 + 0.4
+    );
+
+    // Horizon glow settles in
+    tl.fromTo('#s2-horizon-glow',
+      { opacity: 0 },
+      { opacity: 1, duration: 2.0, ease: 'sine.out' },
+      S2 + 0.8
+    );
+
+    // ── PREMIUM UPGRADES · Scene 3 ───────────────────────
+
+    // Bokeh orbs float in and drift gently upward
+    var bkCfg = [
+      { id: '#bk1', dy: -18, t: S3 + 0.2 },
+      { id: '#bk2', dy: -14, t: S3 + 0.3 },
+      { id: '#bk3', dy: -22, t: S3 + 0.4 },
+      { id: '#bk4', dy: -16, t: S3 + 0.5 },
+    ];
+    bkCfg.forEach(function(b) {
+      tl.fromTo(b.id,
+        { opacity: 0, scale: 0.7 },
+        { opacity: 1, scale: 1, duration: 1.4, ease: 'sine.out' },
+        b.t
+      );
+      tl.to(b.id, { y: b.dy, yoyo: true, repeat: 1, duration: 2.0, ease: 'sine.inOut' }, b.t + 1.2);
+    });
+
+    // ── PREMIUM UPGRADES · Scene 4 ───────────────────────
+
+    // Volumetric god rays fade in with the golden sky
+    tl.fromTo('#s4-rays',
+      { opacity: 0, immediateRender: false },
+      { opacity: 1, duration: 2.4, ease: 'sine.out' },
+      S4 + 0.5
+    );
+    tl.to('#s4-rays', { opacity: 0.6, yoyo: true, repeat: 2, duration: 1.8, ease: 'sine.inOut' }, S4 + 2.8);
+
+    // Extra fireflies staggered entrance + breathe
+    var ffCfgExtra = [
+      { id: '#ff7',  t: S4 + 0.7 },
+      { id: '#ff8',  t: S4 + 1.2 },
+      { id: '#ff9',  t: S4 + 0.9 },
+      { id: '#ff10', t: S4 + 1.4 },
+    ];
+    ffCfgExtra.forEach(function(f) {
+      tl.fromTo(f.id,
+        { scale: 0, opacity: 0 },
+        { scale: 1, opacity: 0.88, duration: 1.0, ease: 'back.out(2)' },
+        f.t
+      );
+      tl.to(f.id, { scale: 1.72, opacity: 0.22, yoyo: true, repeat: 3, duration: 1.2, ease: 'sine.inOut' }, f.t + 1.0);
+    });
+
+    // Second ornament line draws in after the first
+    tl.fromTo('#s4-ornament2',
+      { scaleX: 0, opacity: 0, transformOrigin: 'center center' },
+      { scaleX: 1, opacity: 1, duration: 1.4, ease: 'expo.out' },
+      S4 + 2.7
+    );
+
+    // ── Final fade to black (last scene only) ─────────────
+    tl.to('#s4', { opacity: 0, duration: 2.0, ease: 'power1.inOut' }, 32.0);
+
+    window.__timelines['ghibli-dreamscape'] = tl;
+  </script>
+
+</body>
+</html>

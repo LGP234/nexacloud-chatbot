@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SolarLux Pro — Hyperframe Presentation</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #f5c518;
+    --cyan: #00e5ff;
+    --green: #39ff14;
+    --dark: #050a14;
+    --panel: rgba(0,229,255,0.05);
+    --border: rgba(0,229,255,0.25);
+  }
+
+  body {
+    background: var(--dark);
+    font-family: 'Share Tech Mono', monospace;
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+    color: var(--cyan);
+  }
+
+  /* ── CREDIT ── */
+  #credit-block {
+    position: absolute;
+    bottom: 36px;
+    right: 20px;
+    text-align: right;
+    pointer-events: none;
+    animation: creditFade 1.4s cubic-bezier(.22,1,.36,1) 2s both;
+    z-index: 10;
+  }
+  @keyframes creditFade { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+  #credit-block .credit-label {
+    font-size: 9px;
+    letter-spacing: 0.35em;
+    color: rgba(0,229,255,0.5);
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+  #credit-block .credit-name {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(13px, 1.8vw, 20px);
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: #fff;
+    text-shadow: 0 0 18px rgba(0,229,255,0.7), 0 0 40px rgba(0,229,255,0.3);
+  }
+  #credit-block .credit-line {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--cyan));
+    margin-bottom: 5px;
+  }
+
+  /* ── SCENE ── */
+  #scene {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* SKY */
+  #sky {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 25% 18%, #1a3a6e 0%, #050a14 70%);
+    transition: background 3s ease;
+  }
+  #sky.day {
+    background: radial-gradient(ellipse at 25% 18%, #1e90ff 0%, #87ceeb 55%, #fdf6e3 100%);
+  }
+
+  /* STARS */
+  #stars {
+    position: absolute;
+    inset: 0;
+    opacity: 1;
+    transition: opacity 3s ease;
+  }
+  #stars.day { opacity: 0; }
+
+  /* GROUND */
+  #ground {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 28%;
+    background: linear-gradient(180deg, #111a22 0%, #0a1018 100%);
+    border-top: 2px solid rgba(0,229,255,0.15);
+  }
+
+  /* ROAD */
+  .road {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 45%;
+    height: 100%;
+    background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+  }
+  .road-line {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 6px;
+    background: rgba(245,197,24,0.6);
+    border-radius: 3px;
+    animation: roadScroll 1.2s linear infinite;
+  }
+  @keyframes roadScroll {
+    0%   { opacity: 1; transform: translateX(-50%) translateY(0); }
+    100% { opacity: 0; transform: translateX(-50%) translateY(60px); }
+  }
+
+  /* ── LAMP POST ── */
+  #lamp-wrap {
+    position: absolute;
+    left: 26%;
+    bottom: 28%;
+    transform-origin: bottom center;
+    animation: lampReveal 1.5s cubic-bezier(.22,1,.36,1) 1.8s both;
+  }
+  @keyframes lampReveal {
+    from { transform: scaleY(0); opacity: 0; }
+    to   { transform: scaleY(1); opacity: 1; }
+  }
+
+  .post-pole {
+    width: 12px;
+    height: 260px;
+    background: linear-gradient(90deg, #1e3a4a 0%, #4a8fa8 40%, #1e3a4a 100%);
+    margin: 0 auto;
+    border-radius: 6px 6px 2px 2px;
+    position: relative;
+  }
+  .post-arm {
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 14px;
+    background: linear-gradient(90deg, #1e3a4a, #4a8fa8);
+    border-radius: 8px 8px 0 0;
+  }
+  .post-arm::after {
+    content: '';
+    position: absolute;
+    right: -2px;
+    top: 0;
+    width: 22px;
+    height: 22px;
+    background: linear-gradient(135deg, #4a8fa8, #1e3a4a);
+    border-radius: 50% 50% 0 0;
+  }
+
+  /* LAMP HEAD */
+  .lamp-head {
+    position: absolute;
+    top: -52px;
+    right: -10px;
+    width: 64px;
+    height: 30px;
+    background: linear-gradient(180deg, #1e3a4a 0%, #2a5a6a 100%);
+    border-radius: 8px 8px 16px 16px;
+    box-shadow: 0 0 0 2px rgba(0,229,255,0.3);
+    overflow: hidden;
+  }
+  .lamp-lens {
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 48px;
+    height: 18px;
+    background: radial-gradient(ellipse, #fff8c0 0%, #f5c518 40%, #e69600 100%);
+    border-radius: 50%;
+    opacity: 0;
+    box-shadow: 0 0 30px 12px rgba(245,197,24,0.8), 0 0 80px 30px rgba(245,197,24,0.3);
+    transition: opacity 2s ease;
+  }
+  .lamp-lens.on { opacity: 1; }
+
+  /* LIGHT CONE */
+  .light-cone {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 70px solid transparent;
+    border-right: 70px solid transparent;
+    border-top: 160px solid rgba(245,197,24,0.08);
+    filter: blur(6px);
+    opacity: 0;
+    transition: opacity 2s ease;
+  }
+  .light-cone.on { opacity: 1; }
+
+  /* GLOW RING */
+  .glow-ring {
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(245,197,24,0.25) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 2s ease;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  .glow-ring.on { opacity: 1; }
+  @keyframes pulse { 0%,100%{transform:translateX(-50%) scale(1)} 50%{transform:translateX(-50%) scale(1.15)} }
+
+  /* ── SOLAR PANEL ── */
+  #solar-wrap {
+    position: absolute;
+    top: -40px;
+    left: 50%;
+    transform: translateX(-50%);
+    animation: solarTilt 4s ease-in-out infinite;
+  }
+  @keyframes solarTilt { 0%,100%{transform:translateX(-50%) rotate(-8deg)} 50%{transform:translateX(-50%) rotate(-3deg)} }
+
+  .solar-panel {
+    width: 90px;
+    height: 52px;
+    background: linear-gradient(135deg,
+      #0a1628 0%, #0d2a4a 12.5%, #0a1628 12.5%,
+      #0a1628 25%, #0d2a4a 25%, #0d2a4a 37.5%,
+      #0a1628 37.5%, #0a1628 50%, #0d2a4a 50%,
+      #0d2a4a 62.5%, #0a1628 62.5%, #0a1628 75%,
+      #0d2a4a 75%, #0d2a4a 87.5%, #0a1628 87.5%
+    );
+    border: 2px solid rgba(0,100,200,0.6);
+    border-radius: 4px;
+    box-shadow: 0 0 12px rgba(0,100,200,0.4), inset 0 0 8px rgba(0,150,255,0.1);
+    position: relative;
+    overflow: hidden;
+  }
+  .solar-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,150,255,0.2) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,150,255,0.2) 1px, transparent 1px);
+    background-size: 15px 13px;
+  }
+  .solar-shimmer {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.15) 50%, transparent 70%);
+    animation: shimmer 3s ease-in-out infinite;
+  }
+  @keyframes shimmer { 0%{transform:translateX(-100%)} 100%{transform:translateX(200%)} }
+
+  /* ENERGY PARTICLES */
+  .energy-flow {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 4px;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .particle {
+    position: absolute;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+    transform: translateX(-50%);
+    opacity: 0;
+  }
+
+  /* ── SUN ── */
+  #sun {
+    position: absolute;
+    top: 8%;
+    left: 8%;
+    width: 90px;
+    height: 90px;
+    opacity: 0;
+    transition: opacity 3s ease, left 30s linear;
+    animation: sunRotate 20s linear infinite;
+  }
+  #sun.visible { opacity: 1; }
+  .sun-core {
+    position: absolute;
+    inset: 15px;
+    background: radial-gradient(circle, #fff5a0 0%, #ffcc00 60%, #ff8800 100%);
+    border-radius: 50%;
+    box-shadow: 0 0 40px 20px rgba(255,200,0,0.5);
+  }
+  .sun-ray {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 45px;
+    height: 4px;
+    background: linear-gradient(90deg, rgba(255,200,0,0.8), transparent);
+    border-radius: 2px;
+    transform-origin: 0 50%;
+  }
+  @keyframes sunRotate { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+
+  /* MOON */
+  #moon {
+    position: absolute;
+    top: 10%;
+    right: 12%;
+    width: 60px;
+    height: 60px;
+    opacity: 1;
+    transition: opacity 3s ease;
+  }
+  #moon.hidden { opacity: 0; }
+  .moon-body {
+    width: 60px;
+    height: 60px;
+    background: radial-gradient(circle at 35% 35%, #e8e0c8 0%, #c8b888 100%);
+    border-radius: 50%;
+    box-shadow: -8px -4px 0 rgba(5,10,20,0.5), 0 0 20px rgba(200,180,136,0.4);
+  }
+
+  /* ── HUD OVERLAY ── */
+  #hud {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  /* SCAN LINE */
+  .scanline {
+    position: absolute;
+    left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(0,229,255,0.4), transparent);
+    animation: scan 4s linear infinite;
+    opacity: 0.6;
+  }
+  @keyframes scan { from{top:-2px} to{top:100%} }
+
+  /* CORNER FRAMES */
+  .corner {
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    animation: cornerFade 1s ease 0.5s both;
+  }
+  @keyframes cornerFade { from{opacity:0;transform:scale(0.5)} to{opacity:1;transform:scale(1)} }
+  .corner::before, .corner::after { content:''; position:absolute; background:var(--cyan); }
+  .corner::before { width: 100%; height: 3px; }
+  .corner::after  { width: 3px;  height: 100%; }
+  .corner.tl { top:16px; left:16px; }
+  .corner.tl::before { top:0; left:0; }
+  .corner.tl::after  { top:0; left:0; }
+  .corner.tr { top:16px; right:16px; }
+  .corner.tr::before { top:0; right:0; left:auto; }
+  .corner.tr::after  { top:0; right:0; left:auto; }
+  .corner.bl { bottom:16px; left:16px; }
+  .corner.bl::before { bottom:0; top:auto; left:0; }
+  .corner.bl::after  { bottom:0; top:auto; left:0; }
+  .corner.br { bottom:16px; right:16px; }
+  .corner.br::before { bottom:0; top:auto; right:0; left:auto; }
+  .corner.br::after  { bottom:0; top:auto; right:0; left:auto; }
+
+  /* TITLE */
+  #title-block {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    animation: titleDrop 1.2s cubic-bezier(.22,1,.36,1) 0.3s both;
+  }
+  @keyframes titleDrop { from{opacity:0;transform:translateX(-50%) translateY(-30px)} to{opacity:1;transform:translateX(-50%) translateY(0)} }
+  #title-block h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(18px,3vw,38px);
+    font-weight: 900;
+    letter-spacing: 0.2em;
+    color: #fff;
+    text-shadow: 0 0 20px var(--cyan), 0 0 40px rgba(0,229,255,0.4);
+  }
+  #title-block .sub {
+    font-size: clamp(9px,1.2vw,13px);
+    letter-spacing: 0.4em;
+    color: var(--cyan);
+    margin-top: 4px;
+    opacity: 0.8;
+  }
+
+  /* DATA PANELS */
+  .data-panel {
+    position: absolute;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 16px;
+    backdrop-filter: blur(4px);
+    animation: panelSlide 1s cubic-bezier(.22,1,.36,1) both;
+    min-width: 170px;
+  }
+  @keyframes panelSlide { from{opacity:0;transform:translateX(-20px)} to{opacity:1;transform:translateX(0)} }
+  .panel-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    color: var(--cyan);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+  }
+  .data-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    margin: 4px 0;
+    gap: 12px;
+  }
+  .data-label { color: rgba(0,229,255,0.6); }
+  .data-value { color: #fff; font-weight: bold; }
+  .data-value.green { color: var(--green); text-shadow: 0 0 8px var(--green); }
+  .data-value.gold  { color: var(--gold);  text-shadow: 0 0 8px var(--gold); }
+
+  #panel-left  { left: 20px;  top: 50%; transform: translateY(-50%); animation-delay: 1s; }
+  #panel-right { right: 20px; top: 50%; transform: translateY(-50%); animation-delay: 1.2s; }
+  #panel-bottom { bottom: 30px; left: 50%; transform: translateX(-50%); animation-delay: 1.4s; min-width: 400px; }
+
+  /* BATTERY BAR */
+  .battery-bar {
+    width: 100%;
+    height: 8px;
+    background: rgba(0,229,255,0.1);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    margin-top: 6px;
+    overflow: hidden;
+  }
+  .battery-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--green), #00ff88);
+    box-shadow: 0 0 8px var(--green);
+    transition: width 3s ease;
+    width: 0%;
+  }
+
+  /* WATT METER */
+  .meter-arc {
+    position: relative;
+    width: 70px;
+    height: 35px;
+    margin: 6px auto 2px;
+    overflow: hidden;
+  }
+  .meter-arc svg { width: 70px; height: 70px; position: absolute; top:0; left:0; }
+  .meter-needle {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    height: 30px;
+    background: var(--gold);
+    transform-origin: bottom center;
+    transform: translateX(-50%) rotate(-80deg);
+    transition: transform 3s ease;
+    box-shadow: 0 0 6px var(--gold);
+  }
+
+  /* STATUS TICKER */
+  #ticker {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 28px;
+    background: rgba(0,229,255,0.06);
+    border-top: 1px solid var(--border);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+  }
+  .ticker-inner {
+    white-space: nowrap;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--cyan);
+    animation: tickerScroll 25s linear infinite;
+    opacity: 0.7;
+  }
+  @keyframes tickerScroll { from{transform:translateX(100vw)} to{transform:translateX(-100%)} }
+
+  /* STAGE LABEL */
+  #stage-label {
+    position: absolute;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-shadow: 0 0 15px var(--gold);
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+
+  /* CONNECTOR LINES */
+  .connector {
+    position: absolute;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+    height: 1px;
+    opacity: 0;
+    transition: opacity 1s ease, width 1s ease;
+  }
+
+  /* RETICLE */
+  .reticle {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    border: 1px solid rgba(0,229,255,0.5);
+    border-radius: 50%;
+    animation: reticlePulse 2s ease-in-out infinite;
+  }
+  @keyframes reticlePulse { 0%,100%{transform:scale(1);opacity:0.5} 50%{transform:scale(1.1);opacity:1} }
+  .reticle::before, .reticle::after { content:''; position:absolute; background:rgba(0,229,255,0.5); }
+  .reticle::before { width:1px; height:20px; top:-12px; left:50%; transform:translateX(-50%); }
+  .reticle::after  { width:20px; height:1px; left:-12px; top:50%; transform:translateY(-50%); }
+
+  /* PROGRESS BAR */
+  #progress-bar {
+    position: absolute;
+    bottom: 28px;
+    left: 16px;
+    right: 16px;
+    height: 3px;
+    background: rgba(0,229,255,0.1);
+    border-radius: 2px;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  #progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--cyan), #fff);
+    width: 0%;
+    transition: width 0.5s linear;
+    box-shadow: 0 0 6px var(--cyan);
+  }
+
+  /* ── RECORD BUTTON ── */
+  #rec-btn {
+    position: absolute;
+    top: 16px;
+    right: 80px;
+    pointer-events: auto;
+    background: rgba(0,229,255,0.06);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 7px 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--cyan);
+    transition: background 0.2s, border-color 0.2s;
+    z-index: 20;
+  }
+  #rec-btn:hover { background: rgba(0,229,255,0.12); border-color: var(--cyan); }
+  #rec-btn.recording { border-color: #ff3355; color: #ff3355; background: rgba(255,51,85,0.08); }
+  #rec-btn .rec-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #ff3355;
+    box-shadow: 0 0 8px #ff3355;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  #rec-btn.recording .rec-dot { animation: recBlink 1s ease-in-out infinite; opacity: 1; }
+  @keyframes recBlink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+  #rec-countdown {
+    position: absolute;
+    top: 54px;
+    right: 80px;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: #ff3355;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  #rec-countdown.visible { opacity: 1; }
+  #rec-toast {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(5,10,20,0.92);
+    border: 1px solid var(--cyan);
+    border-radius: 8px;
+    padding: 20px 32px;
+    text-align: center;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s;
+    z-index: 30;
+  }
+  #rec-toast.visible { opacity: 1; }
+  #rec-toast .toast-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.25em;
+    color: var(--cyan);
+    margin-bottom: 6px;
+  }
+  #rec-toast .toast-body {
+    font-size: 11px;
+    color: rgba(0,229,255,0.6);
+    line-height: 1.6;
+  }
+
+  /* AMBIENT PARTICLES */
+  .ambient {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    border-radius: 50%;
+    background: rgba(0,229,255,0.6);
+    animation: float linear infinite;
+  }
+  @keyframes float {
+    0%   { transform: translateY(0)   translateX(0);   opacity: 0; }
+    20%  { opacity: 1; }
+    80%  { opacity: 1; }
+    100% { transform: translateY(-120px) translateX(30px); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+<div id="scene">
+
+  <!-- SKY & CELESTIAL -->
+  <div id="sky"></div>
+  <canvas id="stars" width="1920" height="1080"></canvas>
+
+  <!-- SUN -->
+  <div id="sun">
+    <div class="sun-core"></div>
+    <div class="sun-ray" style="transform:rotate(0deg) translateX(28px)"></div>
+    <div class="sun-ray" style="transform:rotate(45deg) translateX(28px)"></div>
+    <div class="sun-ray" style="transform:rotate(90deg) translateX(28px)"></div>
+    <div class="sun-ray" style="transform:rotate(135deg) translateX(28px)"></div>
+    <div class="sun-ray" style="transform:rotate(180deg) translateX(28px)"></div>
+    <div class="sun-ray" style="transform:rotate(225deg) translateX(28px)"></div>
+    <div class="sun-ray" style="transform:rotate(270deg) translateX(28px)"></div>
+    <div class="sun-ray" style="transform:rotate(315deg) translateX(28px)"></div>
+  </div>
+
+  <!-- MOON -->
+  <div id="moon"><div class="moon-body"></div></div>
+
+  <!-- GROUND -->
+  <div id="ground">
+    <div class="road" id="road"></div>
+  </div>
+
+  <!-- LAMP -->
+  <div id="lamp-wrap">
+    <div id="solar-wrap">
+      <div class="solar-panel">
+        <div class="solar-grid"></div>
+        <div class="solar-shimmer"></div>
+      </div>
+    </div>
+    <div class="post-arm">
+      <div class="lamp-head">
+        <div class="lamp-lens" id="lamp-lens"></div>
+      </div>
+      <div class="glow-ring" id="glow-ring"></div>
+      <div class="light-cone" id="light-cone"></div>
+    </div>
+    <div class="post-pole"></div>
+    <div class="energy-flow" id="energy-flow"></div>
+  </div>
+
+  <!-- RETICLE ON LAMP -->
+  <div class="reticle" id="reticle" style="left:calc(26% + 12px);bottom:calc(28% + 220px);transform:translate(-50%,-50%)"></div>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="scanline"></div>
+
+    <!-- CORNER FRAMES -->
+    <div class="corner tl"></div>
+    <div class="corner tr"></div>
+    <div class="corner bl"></div>
+    <div class="corner br"></div>
+
+    <!-- TITLE -->
+    <div id="title-block">
+      <h1>SOLARLUX PRO</h1>
+      <div class="sub">AUTONOMOUS SOLAR STREET LIGHTING SYSTEM</div>
+    </div>
+
+    <div id="stage-label">PHASE 01 — SOLAR CHARGING</div>
+
+    <!-- LEFT PANEL -->
+    <div class="data-panel" id="panel-left">
+      <div class="panel-title">// SOLAR INPUT</div>
+      <div class="data-row"><span class="data-label">IRRADIANCE</span><span class="data-value gold" id="irradiance">0 W/m²</span></div>
+      <div class="data-row"><span class="data-label">PANEL EFF.</span><span class="data-value">22.4%</span></div>
+      <div class="data-row"><span class="data-label">VOLTAGE</span><span class="data-value green" id="voltage">0 V</span></div>
+      <div class="data-row"><span class="data-label">CURRENT</span><span class="data-value" id="current-val">0 A</span></div>
+      <div style="margin-top:10px">
+        <div class="panel-title">// BATTERY</div>
+        <div class="data-row"><span class="data-label">CHARGE</span><span class="data-value green" id="bat-pct">0%</span></div>
+        <div class="battery-bar"><div class="battery-fill" id="bat-fill"></div></div>
+        <div class="data-row" style="margin-top:4px"><span class="data-label">CAPACITY</span><span class="data-value">200 Wh</span></div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="data-panel" id="panel-right">
+      <div class="panel-title">// LIGHT OUTPUT</div>
+      <div class="data-row"><span class="data-label">STATUS</span><span class="data-value" id="lamp-status" style="color:rgba(255,255,255,0.3)">STANDBY</span></div>
+      <div class="data-row"><span class="data-label">LUMENS</span><span class="data-value" id="lumens">0 lm</span></div>
+      <div class="data-row"><span class="data-label">CCT</span><span class="data-value">4000 K</span></div>
+      <div class="data-row"><span class="data-label">RUNTIME</span><span class="data-value green">12 h</span></div>
+      <div style="margin-top:10px">
+        <div class="panel-title">// ENVIRONMENT</div>
+        <div class="data-row"><span class="data-label">TEMP</span><span class="data-value">24 °C</span></div>
+        <div class="data-row"><span class="data-label">HUMIDITY</span><span class="data-value">58%</span></div>
+        <div class="data-row"><span class="data-label">WIND</span><span class="data-value">12 km/h</span></div>
+      </div>
+      <div style="margin-top:10px">
+        <div class="panel-title">// WATT METER</div>
+        <div class="meter-arc">
+          <svg viewBox="0 0 70 70">
+            <path d="M5,65 A30,30 0 0,1 65,65" fill="none" stroke="rgba(0,229,255,0.15)" stroke-width="6"/>
+            <path id="meter-arc-fill" d="M5,65 A30,30 0 0,1 65,65" fill="none" stroke="#39ff14" stroke-width="6"
+              stroke-dasharray="94.25" stroke-dashoffset="94.25" stroke-linecap="round"/>
+          </svg>
+          <div class="meter-needle" id="meter-needle"></div>
+        </div>
+        <div style="text-align:center;font-size:13px;color:var(--gold)"><span id="watt-val">0</span> W</div>
+      </div>
+    </div>
+
+    <!-- BOTTOM PANEL -->
+    <div class="data-panel" id="panel-bottom" style="min-width:min(400px,90vw)">
+      <div class="panel-title" style="text-align:center">// SYSTEM TIMELINE</div>
+      <div style="display:flex;justify-content:space-around;gap:8px;flex-wrap:wrap">
+        <div style="text-align:center">
+          <div style="font-size:9px;color:rgba(0,229,255,0.5);letter-spacing:0.2em">SUNRISE</div>
+          <div style="font-size:13px;color:var(--gold)">06:12</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:9px;color:rgba(0,229,255,0.5);letter-spacing:0.2em">PEAK CHARGE</div>
+          <div style="font-size:13px;color:var(--green)">12:30</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:9px;color:rgba(0,229,255,0.5);letter-spacing:0.2em">LAMP ON</div>
+          <div style="font-size:13px;color:#fff">19:45</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:9px;color:rgba(0,229,255,0.5);letter-spacing:0.2em">LAMP OFF</div>
+          <div style="font-size:13px;color:rgba(255,255,255,0.5)">06:00</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:9px;color:rgba(0,229,255,0.5);letter-spacing:0.2em">CO₂ SAVED</div>
+          <div style="font-size:13px;color:var(--green)">1.8 kg/day</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TICKER -->
+    <div id="ticker">
+      <div class="ticker-inner">
+        ◈ SOLARLUX PRO v3.1 &nbsp;|&nbsp; SMART PHOTOVOLTAIC STREET LAMP &nbsp;|&nbsp;
+        200Wh LiFePO4 BATTERY &nbsp;|&nbsp; 40W MONOCRYSTALLINE PANEL &nbsp;|&nbsp;
+        PIR MOTION SENSOR &nbsp;|&nbsp; IP67 RATED &nbsp;|&nbsp;
+        ZERO GRID DEPENDENCY &nbsp;|&nbsp; MPPT CHARGE CONTROLLER &nbsp;|&nbsp;
+        REMOTE IOT MONITORING &nbsp;|&nbsp; ◈
+        SOLARLUX PRO v3.1 &nbsp;|&nbsp; SMART PHOTOVOLTAIC STREET LAMP &nbsp;|&nbsp;
+        200Wh LiFePO4 BATTERY &nbsp;|&nbsp; 40W MONOCRYSTALLINE PANEL &nbsp;|&nbsp;
+        PIR MOTION SENSOR &nbsp;|&nbsp; IP67 RATED &nbsp;|&nbsp;
+        ZERO GRID DEPENDENCY &nbsp;|&nbsp; MPPT CHARGE CONTROLLER &nbsp;|&nbsp;
+        REMOTE IOT MONITORING &nbsp;|&nbsp; ◈
+      </div>
+    </div>
+
+    <!-- RECORD BUTTON -->
+    <button id="rec-btn" onclick="startRecording()">
+      <div class="rec-dot"></div>
+      <span id="rec-label">⬤ REC MP4</span>
+    </button>
+    <div id="rec-countdown"></div>
+    <div id="rec-toast">
+      <div class="toast-title">SELECT THIS TAB TO RECORD</div>
+      <div class="toast-body">In the browser dialog, select<br><b style="color:#fff">This Tab</b> or the browser window.<br><br>Recording will auto-stop after 23 s.</div>
+    </div>
+
+    <!-- PROGRESS BAR -->
+    <div id="progress-bar"><div id="progress-fill"></div></div>
+
+    <!-- CREDIT -->
+    <div id="credit-block">
+      <div class="credit-label">Presented by</div>
+      <div class="credit-line"></div>
+      <div class="credit-name">NICOLAS ABIA</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ── STARS ──
+  const canvas = document.getElementById('stars');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const starData = Array.from({length:180}, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height * 0.65,
+    r: Math.random() * 1.5 + 0.3,
+    a: Math.random()
+  }));
+  function drawStars() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    starData.forEach(s => {
+      s.a += (Math.random()-0.5)*0.02;
+      s.a = Math.max(0.1,Math.min(1,s.a));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(255,255,255,${s.a})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(drawStars);
+  }
+  drawStars();
+
+  // ── ROAD LINES ──
+  const road = document.getElementById('road');
+  for(let i=0;i<8;i++){
+    const l = document.createElement('div');
+    l.className = 'road-line';
+    l.style.cssText = `height:30px; top:${i*14}%; animation-delay:${i*0.15}s`;
+    road.appendChild(l);
+  }
+
+  // ── AMBIENT PARTICLES ──
+  const scene = document.getElementById('scene');
+  for(let i=0;i<20;i++){
+    const p = document.createElement('div');
+    p.className = 'ambient';
+    p.style.cssText = `left:${Math.random()*100}%;bottom:${Math.random()*30+28}%;animation-duration:${4+Math.random()*6}s;animation-delay:${Math.random()*5}s;opacity:0`;
+    scene.appendChild(p);
+  }
+
+  // ── ENERGY PARTICLES ──
+  const ef = document.getElementById('energy-flow');
+  const particles = [];
+  for(let i=0;i<8;i++){
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.top = (Math.random()*100)+'%';
+    ef.appendChild(p);
+    particles.push({el:p, pos:Math.random(), speed:0.003+Math.random()*0.004});
+  }
+  let energyActive = false;
+  function animateParticles(){
+    particles.forEach(p=>{
+      if(!energyActive){ p.el.style.opacity=0; return; }
+      p.pos -= p.speed;
+      if(p.pos < 0){ p.pos = 1; }
+      p.el.style.top = (p.pos*100)+'%';
+      const o = p.pos < 0.1 ? p.pos/0.1 : p.pos > 0.9 ? (1-p.pos)/0.1 : 1;
+      p.el.style.opacity = o;
+    });
+    requestAnimationFrame(animateParticles);
+  }
+  animateParticles();
+
+  // ── ANIMATION SEQUENCE ──
+  const sky       = document.getElementById('sky');
+  const stars     = document.getElementById('stars');
+  const sun       = document.getElementById('sun');
+  const moon      = document.getElementById('moon');
+  const lens      = document.getElementById('lamp-lens');
+  const glowRing  = document.getElementById('glow-ring');
+  const cone      = document.getElementById('light-cone');
+  const stage     = document.getElementById('stage-label');
+  const batFill   = document.getElementById('bat-fill');
+  const batPct    = document.getElementById('bat-pct');
+  const irr       = document.getElementById('irradiance');
+  const volt      = document.getElementById('voltage');
+  const amp       = document.getElementById('current-val');
+  const lampStat  = document.getElementById('lamp-status');
+  const lumens    = document.getElementById('lumens');
+  const wattVal   = document.getElementById('watt-val');
+  const needle    = document.getElementById('meter-needle');
+  const arcFill   = document.getElementById('meter-arc-fill');
+  const progBar   = document.getElementById('progress-bar');
+  const progFill  = document.getElementById('progress-fill');
+
+  function showStage(text, delay=0){
+    setTimeout(()=>{
+      stage.style.opacity=0;
+      setTimeout(()=>{ stage.textContent=text; stage.style.opacity=1; },300);
+    }, delay);
+  }
+
+  function animVal(el, from, to, suffix, dur, decimals=0){
+    const start = performance.now();
+    function step(now){
+      const t = Math.min((now-start)/dur, 1);
+      const v = from + (to-from)*t;
+      el.textContent = v.toFixed(decimals)+suffix;
+      if(t<1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function setMeter(pct){
+    const angle = -80 + pct*160;
+    needle.style.transform = `translateX(-50%) rotate(${angle}deg)`;
+    arcFill.style.strokeDashoffset = 94.25*(1-pct);
+  }
+
+  function setProgress(pct, dur=500){
+    progFill.style.transition=`width ${dur}ms linear`;
+    progFill.style.width=pct+'%';
+  }
+
+  // SEQUENCE
+  const T = (ms) => new Promise(r=>setTimeout(r,ms));
+
+  async function sequence(){
+    progBar.style.opacity=1;
+
+    // Phase 1: NIGHT — Show lamp post
+    showStage('PHASE 01 — SYSTEM BOOT', 2000);
+    setProgress(5);
+    await T(3500);
+
+    // Phase 2: SUNRISE — Solar charging
+    showStage('PHASE 02 — SOLAR CHARGING', 0);
+    sky.classList.add('day');
+    stars.classList.add('day');
+    moon.classList.add('hidden');
+    setTimeout(()=>{ sun.classList.add('visible'); }, 500);
+    energyActive = true;
+    setProgress(30, 4000);
+    animVal(irr,  0, 820, ' W/m²', 4000, 0);
+    animVal(volt, 0, 18.4, ' V', 3000, 1);
+    animVal(amp,  0, 2.2, ' A', 3000, 1);
+    animVal(wattVal, 0, 40, '', 3000, 0);
+    setTimeout(()=>setMeter(0.82), 200);
+    await T(4000);
+
+    // Battery charge animation
+    showStage('PHASE 03 — BATTERY CHARGING', 0);
+    setProgress(55, 5000);
+    batFill.style.width='78%';
+    animVal(batPct, 0, 78, '%', 5000, 0);
+    await T(5000);
+
+    // Phase 3: DUSK — Lamp activates
+    showStage('PHASE 04 — DUSK DETECTION', 0);
+    sky.classList.remove('day');
+    stars.classList.remove('day');
+    setTimeout(()=>{ moon.classList.remove('hidden'); sun.classList.remove('visible'); }, 800);
+    energyActive = false;
+    setProgress(75, 2000);
+    animVal(irr, 820, 0, ' W/m²', 2000, 0);
+    animVal(volt,18.4,0,' V',1500,1);
+    animVal(amp,2.2,0,' A',1500,1);
+    animVal(wattVal,40,0,'',1500,0);
+    setTimeout(()=>setMeter(0), 200);
+    await T(3000);
+
+    // Phase 4: NIGHT — Lamp on
+    showStage('PHASE 05 — LAMP ACTIVATED', 0);
+    setProgress(90, 2000);
+    lens.classList.add('on');
+    glowRing.classList.add('on');
+    cone.classList.add('on');
+    lampStat.textContent = 'ACTIVE';
+    lampStat.style.color = 'var(--green)';
+    lampStat.style.textShadow = '0 0 8px var(--green)';
+    animVal(lumens, 0, 4200, ' lm', 2000, 0);
+    await T(2500);
+
+    setProgress(100, 1000);
+    showStage('PHASE 06 — AUTONOMOUS OPERATION', 0);
+    await T(3000);
+
+    // Loop
+    setProgress(0, 100);
+    await T(500);
+    lens.classList.remove('on');
+    glowRing.classList.remove('on');
+    cone.classList.remove('on');
+    lampStat.textContent = 'STANDBY';
+    lampStat.style.color = 'rgba(255,255,255,0.3)';
+    lampStat.style.textShadow = 'none';
+    animVal(lumens,4200,0,' lm',500,0);
+    batFill.style.width='0%';
+    animVal(batPct,78,0,'%',500,0);
+    await T(1000);
+    sequence();
+  }
+
+  // ── RECORDING ──
+  const LOOP_DURATION = 23000; // matches animation cycle
+  let isRecording = false;
+
+  async function startRecording() {
+    if (isRecording) return;
+    const btn = document.getElementById('rec-btn');
+    const label = document.getElementById('rec-label');
+    const countdown = document.getElementById('rec-countdown');
+    const toast = document.getElementById('rec-toast');
+
+    toast.classList.add('visible');
+    await new Promise(r => setTimeout(r, 300));
+
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getDisplayMedia({
+        video: { frameRate: 30, width: { ideal: 1920 }, height: { ideal: 1080 } },
+        audio: false,
+        preferCurrentTab: true
+      });
+    } catch(e) {
+      toast.classList.remove('visible');
+      return; // user cancelled
+    }
+    toast.classList.remove('visible');
+
+    // Pick best available codec — prefer mp4/h264, fallback to webm
+    const mp4Types = ['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4'];
+    const webmTypes = ['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+    const mimeType = [...mp4Types,...webmTypes].find(t => MediaRecorder.isTypeSupported(t)) || 'video/webm';
+    const isMP4 = mimeType.startsWith('video/mp4');
+    const ext = isMP4 ? 'mp4' : 'webm';
+
+    const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 8_000_000 });
+    const chunks = [];
+    recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+    recorder.onstop = () => {
+      const blob = new Blob(chunks, { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `solarlux_pro_nicolas_abia.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      // reset UI
+      btn.classList.remove('recording');
+      label.textContent = '⬤ REC MP4';
+      countdown.classList.remove('visible');
+      isRecording = false;
+    };
+
+    // Stop if user ends screen share early
+    stream.getVideoTracks()[0].onended = () => { if (recorder.state !== 'inactive') recorder.stop(); };
+
+    isRecording = true;
+    btn.classList.add('recording');
+    recorder.start(200);
+
+    // Restart animation from scratch so recording captures a full loop
+    sequence();
+
+    // Countdown display
+    const endTime = Date.now() + LOOP_DURATION;
+    const tick = setInterval(() => {
+      const remaining = Math.max(0, Math.ceil((endTime - Date.now()) / 1000));
+      label.textContent = `◼ ${remaining}s`;
+      countdown.textContent = `RECORDING... ${remaining}s`;
+      countdown.classList.add('visible');
+      if (remaining <= 0) clearInterval(tick);
+    }, 500);
+
+    // Auto-stop after full loop
+    setTimeout(() => {
+      clearInterval(tick);
+      if (recorder.state !== 'inactive') recorder.stop();
+      stream.getTracks().forEach(t => t.stop());
+    }, LOOP_DURATION);
+  }
+
+  sequence();
+</script>
+</body>
+</html>
